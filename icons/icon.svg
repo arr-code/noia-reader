@@ -1,0 +1,26 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background with rounded corners -->
+  <rect x="0" y="0" width="128" height="128" rx="24" fill="#0f1117"/>
+
+  <!-- Eye Shape -->
+  <path d="M20 64 Q64 28 108 64 Q64 100 20 64 Z"
+        fill="none"
+        stroke="#7c6af7"
+        stroke-width="4"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <!-- Iris -->
+  <circle cx="64" cy="64" r="20" fill="#7c6af7" opacity="0.15"/>
+  <circle cx="64" cy="64" r="14" fill="#7c6af7" opacity="0.25"/>
+
+  <!-- Page / lines motif inside iris -->
+  <g stroke="#7c6af7" stroke-width="2" stroke-linecap="round" opacity="0.7">
+    <line x1="56" y1="58" x2="72" y2="58"/>
+    <line x1="56" y1="64" x2="72" y2="64"/>
+    <line x1="56" y1="70" x2="68" y2="70"/>
+  </g>
+
+  <!-- Center spark -->
+  <circle cx="64" cy="64" r="2.5" fill="#ffffff"/>
+</svg>
