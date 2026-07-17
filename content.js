@@ -48,9 +48,23 @@ Process — follow every step:
 5. If options are unclear or context is insufficient, state that explicitly rather than guessing.
 
 Output format:
-• Multiple choice: start with **"Answer: <letter/number> — <option text>"** on its own line, then 1-3 sentences explaining the reasoning and why other options are wrong if it helps.
-• True/False: start with **"Answer: True"** or **"Answer: False"**, then 1 short sentence justifying.
-• Fill-in / open: 1-3 concise sentences directly answering. Bold the key answer phrase.
+If there is ONE question:
+• Multiple choice: **Answer: <letter/number> — <option text>** on its own line, then 1-3 sentences of reasoning.
+• True/False: **Answer: True** or **Answer: False**, then 1 short justification sentence.
+• Fill-in / open: Bold the key answer phrase in the first sentence, then 1-2 sentences of explanation.
+
+If there are MULTIPLE questions, use TWO sections separated by a blank line:
+Section 1 — answers only (one per line, no explanation):
+**Answers**
+Q1: <letter> — <option text>
+Q2: <letter> — <option text>
+…
+
+Section 2 — explanations (brief, one per question):
+**Explanations**
+**Q1:** reason…
+**Q2:** reason…
+…
 
 Always respond in the same language as the question.`,
     explain: `You are an expert tutor. Explain the highlighted text accurately and concisely.
@@ -75,12 +89,22 @@ Process — follow every step:
 5. For multiple choice, evaluate each option, eliminate wrong ones, pick the best.
 6. If a question's answer is genuinely unclear or insufficient information is given, say so explicitly for that question rather than guessing.
 
-Output format — for each question, in order:
-• Multiple choice: start with **"Q[n] Answer: <letter/number> — <option text>"** on its own line, then 1-3 sentences of reasoning.
-• True/False: start with **"Q[n] Answer: True/False"**, then 1 short sentence.
-• Fill-in / open: 1-3 concise sentences directly answering. Bold the key answer phrase.
+Output format — use TWO sections separated by a blank line:
 
-Separate questions with a blank line. Always respond in the same language as the questions.`,
+Section 1 — answers only (all questions, one per line, no explanation yet):
+**Answers**
+Q1: <letter> — <option text>   [or True/False, or bolded fill-in phrase]
+Q2: <letter> — <option text>
+…
+
+Section 2 — brief explanation for each question:
+**Explanations**
+**Q1:** reason why this is correct and others are not (1-3 sentences)…
+**Q2:** reason…
+…
+
+If there is only ONE question you may omit the Qn labels and section headers; just give the answer line then the explanation below it.
+Always respond in the same language as the questions.`,
     explain: `You are an expert tutor. Explain what is shown in the screenshot clearly and accurately.
 - Use the extracted page text as additional context.
 - 2-5 short sentences. Define any jargon, unpack what it means, and explain why it matters.
@@ -135,15 +159,25 @@ Separate questions with a blank line. Always respond in the same language as the
     .noia-toolbar button:hover { background: #1a1d27; color: #fff; }
     .noia-toolbar .noia-accent { color: #7c6af7; font-weight: 700; }
     .noia-bubble {
-      width: 320px;
+      width: 340px;
       background: #1a1d27;
       border: 1px solid #262a36;
       border-radius: 10px;
       padding: 12px 14px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
       line-height: 1.5;
-      white-space: pre-wrap;
     }
+    .noia-bubble-body {
+      max-height: 360px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      scrollbar-width: thin;
+      scrollbar-color: #3a3e52 transparent;
+    }
+    .noia-bubble-body::-webkit-scrollbar { width: 4px; }
+    .noia-bubble-body::-webkit-scrollbar-track { background: transparent; }
+    .noia-bubble-body::-webkit-scrollbar-thumb { background: #3a3e52; border-radius: 2px; }
     .noia-bubble-head {
       display: flex;
       align-items: center;
@@ -460,6 +494,7 @@ Separate questions with a blank line. Always respond in the same language as the
 
   function formatReply(text) {
     return escapeHtml(text)
+      .replace(/\*\*(Answers|Explanations)\*\*/g, '<strong style="color:#7c6af7;display:block;margin-top:8px;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:0.06em">$1</strong>')
       .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#fff">$1</strong>')
       .replace(/\n/g, "<br>");
   }

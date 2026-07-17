@@ -213,9 +213,35 @@
     });
     if (!res.ok) throw await parseError(res);
     const data = await res.json();
-    const text = data?.content?.[0]?.text;
-    if (!text) throw new Error("Empty response.");
+    const blocks = Array.isArray(data?.content) ? data.content : [];
+    const text = blocks
+      .filter((b) => b && b.type === "text" && typeof b.text === "string")
+      .map((b) => b.text)
+      .join("\n")
+      .trim();
+    if (!text) {
+      const reason = data?.stop_reason || "unknown";
+      throw new Error(`Empty response (stop_reason: ${reason}). Try a different model or raise max tokens.`);
+    }
     return text;
+  }
+
+  function extractOpenAIText(message) {
+    if (!message) return "";
+    let content = message.content;
+    if (Array.isArray(content)) {
+      content = content
+        .map((p) => {
+          if (typeof p === "string") return p;
+          if (p && typeof p === "object") return p.text || p.content || "";
+          return "";
+        })
+        .filter(Boolean)
+        .join("");
+    }
+    if (!content && typeof message.reasoning_content === "string") content = message.reasoning_content;
+    if (!content && typeof message.reasoning === "string") content = message.reasoning;
+    return typeof content === "string" ? content.trim() : "";
   }
 
   async function callOpenAICompatible(apiKey, model, system, parts, endpoint, maxTokens) {
@@ -246,9 +272,13 @@
     });
     if (!res.ok) throw await parseError(res);
     const data = await res.json();
-    const text = data?.choices?.[0]?.message?.content;
-    if (!text) throw new Error("Empty response.");
-    return typeof text === "string" ? text : (Array.isArray(text) ? text.map(p => p.text || "").join("") : String(text));
+    const choice = data?.choices?.[0];
+    const text = extractOpenAIText(choice?.message);
+    if (!text) {
+      const reason = choice?.finish_reason || data?.error?.message || "unknown";
+      throw new Error(`Empty response (finish_reason: ${reason}). Try a different model, simpler prompt, or raise max tokens.`);
+    }
+    return text;
   }
 
   async function callGemini(apiKey, model, system, parts, maxTokens) {
@@ -269,8 +299,12 @@
     });
     if (!res.ok) throw await parseError(res);
     const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).filter(Boolean).join("\n");
-    if (!text) throw new Error("Empty response.");
+    const candidate = data?.candidates?.[0];
+    const text = (candidate?.content?.parts || []).map((p) => p?.text).filter(Boolean).join("\n").trim();
+    if (!text) {
+      const reason = candidate?.finishReason || data?.promptFeedback?.blockReason || "unknown";
+      throw new Error(`Empty response (finishReason: ${reason}). Try a different model or simpler prompt.`);
+    }
     return text;
   }
 
